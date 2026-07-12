@@ -25,6 +25,30 @@ const userSchema = new mongoose.Schema(
             enum : ["customer","vendor","admin"],
             default : "customer",
         },
+        bio: {
+            type: String,
+            default: "",
+        },
+        categories: {
+            type: [String],
+            default: [],
+        },
+        serviceArea: {
+            type: String,
+            default: "",
+        },
+        isApproved: {
+            type: Boolean,
+            default: false,
+        },
+        avgRating: {
+            type: Number,
+            default: 0,
+        },
+        refreshToken: {
+            type: String,
+            default: null,
+        },
         createdAt : {
             type : Date,
             default : Date.now,
@@ -32,20 +56,17 @@ const userSchema = new mongoose.Schema(
     },
     {versionKey : false} 
 )
-userSchema.pre("save",async function(next){
-    if(!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
 
-    try{
-        const salt = await bcrypt.genSalt(10);
-        this.password = await bcrypt.hash(this.password,salt);
-        next();
-    }catch(error){
-        next(error);
-    }
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
 });
 
 userSchema.methods.comparePassword = async function(candidatePassword){
     return await bcrypt.compare(candidatePassword,this.password);
 };
+
+
 
 module.exports = mongoose.model("User",userSchema);
